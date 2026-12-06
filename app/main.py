@@ -44,6 +44,13 @@ app.add_middleware(
     limit=int(os.getenv("RATE_LIMIT")), 
     window=int(os.getenv("RATE_WINDOW"))
 )
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/", response_class=HTMLResponse)
 def root():
