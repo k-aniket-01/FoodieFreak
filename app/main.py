@@ -13,6 +13,7 @@ from app.daily_menu.router.daily_menu_router import daily_menu_router
 from app.authentication.router.authentication_router import auth_router
 from app.middlewares.rate_limiter_middleware import RateLimiterMiddleware
 from app.notifications.router.notification_router import notification_router
+from fastapi.middleware.cors import CORSMiddleware
 # from test import test_router
 
 
