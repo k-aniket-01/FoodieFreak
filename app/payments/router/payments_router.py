@@ -3,15 +3,15 @@ from dotenv import load_dotenv
 from app.database import get_db
 from sqlalchemy.orm import Session
 from fastapi.templating import Jinja2Templates
-from app.utility.auth_utility import require_customer
+from app.utility.auth_utility import require_customer, require_owner
 from fastapi import APIRouter, Depends, Header, Request
-from app.payments.schema.payments_schema import GetPaymentHistoryFiltersSchema
+from app.payments.schema.payments_schema import GetPaymentHistoryFiltersSchema, CanteenPaymentsRequestSchema
 from app.payments.schema.payments_schema import (
     CreatePaymentRequestSchema, VerifyPaymentRequestSchema, RefundRequestSchema
 )
 from app.payments.service.payments_service import (
     create_payment_service, get_payment_service, payment_webhook_service, verify_payment_service, 
-    get_payment_history_service, create_refund_service, refund_webhook_service
+    get_payment_history_service, create_refund_service, refund_webhook_service, canteen_payments_history
 )
 
 
@@ -79,6 +79,14 @@ async def refund_webhook(
     response_data = await refund_webhook_service(request, x_razorpay_signature, x_razorpay_event_id, db)
     return response_data
 
+@payment_router.post('/canteen/payments/')
+def canteen_payments(
+    body:CanteenPaymentsRequestSchema,
+    db:Session=Depends(get_db), 
+    user= Depends(require_owner)
+):
+    response_data = canteen_payments_history(body,db, user)
+    return response_data
 
 
 #temp routers below don not commit/ifcommited for testing reomve after this module fininshed

@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from typing import Optional
 from datetime import date, datetime
 from app.utility.enums import PaymentStatusEnum, PaymentSortByEnum, SortEnum
-from app.utility.response_utility import PaginationResponseSchema
+from app.utility.response_utility import PaginationResponseSchema, PaginationRequestSchema
 
 class PaymentBaseSchema(BaseModel):
     id : Optional[int] = None
@@ -49,4 +49,22 @@ class GetPaymentHistoryResponseSchema(BaseModel):
 class RefundRequestSchema(BaseModel):
     payment_id : int
     reason : Optional[str] = None
+    
+    
+class CanteenPaymentsRequestSchema(PaginationRequestSchema):
+    id : Optional[int] = None
+    order_id : Optional[int] = None
+    gateway : Optional[str] = None
+    amount : Optional[int] = None
+    payment_method : Optional[str] = None
+    status : Optional[str] = None
+    
+class CanteenPaymentsResponseSchema(BaseModel):
+    order_id : Optional[int] = None
+    name: Optional[str] = None
+    status : Optional[str] = None
+    payment_id : Optional[int] = None
+    amount : Optional[int] = None
+    gateway : Optional[str] = None
+    payment_method : Optional[str] = None
     

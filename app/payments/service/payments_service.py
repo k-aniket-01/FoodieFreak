@@ -2,6 +2,7 @@ import os
 import json
 import time
 import razorpay
+from sqlalchemy.orm import Session
 from datetime import datetime
 from dotenv import load_dotenv
 from fastapi.templating import Jinja2Templates
@@ -12,8 +13,8 @@ from app.utility.enums import PaymentEventEnum, GatewayEnum
 from app.utility.enums import OrderStatusEnum, PaymentStatusEnum, RazorpayWebhookEvent
 from app.utility.response_utility import apply_filters, apply_pagination, apply_sorting
 from app.models.common_models import Payment, PaymentEvent, IdempotencyKey,Order, User, Refund
-from app.payments.schema.payments_schema import VerifyPaymentRequestSchema, RefundRequestSchema
-from app.payments.transformer.payments_transformer import get_payment_history_transformer, get_payment_transformer
+from app.payments.schema.payments_schema import VerifyPaymentRequestSchema, RefundRequestSchema, CanteenPaymentsRequestSchema
+from app.payments.transformer.payments_transformer import get_payment_history_transformer, get_payment_transformer, canteen_payments_history_transformer
 
 load_dotenv()
 template = Jinja2Templates(directory="app/payments/templates")
@@ -355,3 +356,25 @@ async def refund_webhook_service(request:Request, x_razorpay_signature, x_razorp
             logger.error(e)
             raise e
         
+        
+def canteen_payments_history(body:CanteenPaymentsRequestSchema,db:Session, user:User):
+    query = db.query(
+        User.name,
+        Payment.id.label("payment_id"),
+        Payment.order_id,
+        Payment.gateway,
+        Payment.amount,
+        Payment.payment_method,
+        Payment.status,
+    ).join(
+        Order, Payment.order_id == Order.id
+    ).join(
+        User, Order.user_id == User.id
+    )
+    # query = apply_filters(body=body, query=query, model=Payment)
+    # query = apply_sorting(body=body, query=query, model=Payment)
+    query, pagination = apply_pagination(body=body, query=query)
+    query = query.all()
+    
+    response_data = canteen_payments_history_transformer(query, pagination)
+    return response_data
