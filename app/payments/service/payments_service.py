@@ -255,10 +255,10 @@ def create_refund_service(body:RefundRequestSchema, db, user):
         db.query(Payment)
         .join(Order, Payment.order_id == Order.id)
         .join(User, Order.user_id == User.id)
-        .filter(User.id == user.id, Payment.id == body.payment_id)
+        .filter(Payment.id == body.payment_id)
         .first()
         )
-    print(payment)
+
     if not payment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail='PAYMENT DETAILS NOT FOUND')

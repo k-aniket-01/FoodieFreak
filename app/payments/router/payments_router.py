@@ -64,7 +64,7 @@ def get_payment(id:int,
 def create_refund(
         body : RefundRequestSchema,
         db: Session=Depends(get_db),
-        user = Depends(require_customer)
+        user = Depends(require_owner)
         ):
     response_data = create_refund_service(body, db, user)
     return response_data
